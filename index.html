@@ -6,27 +6,26 @@
     <title>Free tools</title>
     <meta name="description" content="Free tools for video, pictures, PDFs and text. They run in your browser, so your files stay on your device." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#0f1211" />
-    <link rel="preload" href="/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#f0f0ed" />
+    <link rel="preload" href="/fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/base.css" />
+    <link rel="stylesheet" href="/src/shell.css" />
     <link rel="stylesheet" href="/src/tools.css" />
   </head>
   <body>
-    <header class="bar">
-      <a class="bar__mark" href="#">Free tools</a>
-      <a class="btn btn--solid bar__cta" href="https://github.com/shihaanhussain/free-tools">Code</a>
-    </header>
+    <aside id="side" data-name="Free tools"></aside>
     <main class="wrap shell">
       <div id="home">
-        <h1>What do you need to do?</h1>
-        <div class="want"><input id="find" type="search" placeholder="Make a PDF smaller, crop a picture…" aria-label="What do you need to do?" autocomplete="off" /><label class="btn">Choose a file<input id="file" type="file" multiple aria-label="Choose a file, and see what opens it" /></label></div>
-        <p id="said" aria-live="polite"></p>
+        <div class="hello">
+          <div><h1><span id="n">36</span> free tools.<small>Pictures, videos, PDFs and words.</small></h1><p class="lede">Free and open source. Your files never leave your device.</p></div>
+          <div id="start"><b>Start with a file</b><p id="said" aria-live="polite">Drop it here and see what you can do with it.</p><div class="row"><label class="btn btn--solid">Choose a file<input id="file" type="file" multiple aria-label="Choose a file, and see what opens it" /></label><button id="undo" class="btn" type="button" hidden>Put it back</button></div></div>
+        </div>
         <div id="list"></div>
       </div>
       <div id="panel" hidden></div>
       <noscript><p>These tools need JavaScript, because they run on your device.</p></noscript>
     </main>
     <footer class="foot"><p class="foot__name">Free tools</p><p>Free to use, for work too.</p><a href="https://shihaanhussain.com">By Shihaan Hussain</a></footer>
-    <script type="module" src="/src/tools.js"></script>
+    <script type="module" src="/src/side.js"></script>
   </body>
 </html>

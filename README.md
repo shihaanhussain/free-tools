@@ -72,4 +72,4 @@ Every tool is one entry in the `TOOLS` list in [src/tools.js](src/tools.js). Cop
 
 ## Licence
 
-The code is [MIT](LICENSE). It uses [pdf-lib](https://github.com/Hopding/pdf-lib) and [qrcode](https://github.com/soldair/node-qrcode), both MIT, [gifenc](https://github.com/mattdesl/gifenc) (MIT), [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0) and [Mediabunny](https://github.com/Vanilagy/mediabunny) (MPL-2.0). The fonts (Fraunces, Manrope, JetBrains Mono) are under the SIL Open Font License; see `public/fonts`.
+The code is [MIT](LICENSE). It uses [pdf-lib](https://github.com/Hopding/pdf-lib) and [qrcode](https://github.com/soldair/node-qrcode), both MIT, [gifenc](https://github.com/mattdesl/gifenc) (MIT), [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0) and [Mediabunny](https://github.com/Vanilagy/mediabunny) (MPL-2.0). The fonts (Inter, JetBrains Mono) are under the SIL Open Font License; see `public/fonts`.

@@ -1,5 +1,6 @@
 // Free tools. Everything runs in the visitor's browser: no file is ever uploaded.
 // The pure functions at the top are checked by tools.test.mjs.
+import { badge } from './icons.js';
 
 /* ---------- pure parts ---------- */
 export const words = (s) => (s.trim().match(/\S+/g) || []).length;
@@ -237,7 +238,7 @@ export const TOOLS = [
   }),
   T('Pictures', 'watermark', 'Watermark', 'Add your name to a picture.', IMG, (el, files) => {
     let b, f, c; const o = out(), t = h('input', { type: 'text', value: '@yourname', oninput: () => run() }), s = range(2, 15, 5, () => run()), a = range(10, 100, 60, () => run()), where = select(['Bottom right', 'Bottom left', 'Middle'], () => run());
-    const run = () => { if (!b) return; let x; [c, x] = canvas(b.width, b.height); x.drawImage(b, 0, 0); const px = b.width * s.value / 100, m = px; x.font = `600 ${px}px Manrope, sans-serif`; x.globalAlpha = a.value / 100; x.fillStyle = '#fff'; x.shadowColor = 'rgb(0 0 0 / .6)'; x.shadowBlur = px / 4; const mid = where.value === 'Middle'; x.textAlign = mid ? 'center' : where.value.endsWith('left') ? 'left' : 'right'; x.fillText(t.value, mid ? b.width / 2 : where.value.endsWith('left') ? m : b.width - m, mid ? b.height / 2 : b.height - m); o.replaceChildren(show(c)); };
+    const run = () => { if (!b) return; let x; [c, x] = canvas(b.width, b.height); x.drawImage(b, 0, 0); const px = b.width * s.value / 100, m = px; x.font = `600 ${px}px Inter, sans-serif`; x.globalAlpha = a.value / 100; x.fillStyle = '#fff'; x.shadowColor = 'rgb(0 0 0 / .6)'; x.shadowBlur = px / 4; const mid = where.value === 'Middle'; x.textAlign = mid ? 'center' : where.value.endsWith('left') ? 'left' : 'right'; x.fillText(t.value, mid ? b.width / 2 : where.value.endsWith('left') ? m : b.width - m, mid ? b.height / 2 : b.height - m); o.replaceChildren(show(c)); };
     pick(el, { accept: IMG, text: 'Choose a picture' }, async (x) => { b = await bitmap(x); f = x; run(); }, files);
     el.append(field('Words', t), field('Size', s), field('Strength', a), field('Place', where), row(button('Save', async () => { if (c) save(await blobOf(c, 'image/png'), `${base(f)}-marked.png`); }, true)), o);
   }),
@@ -329,34 +330,33 @@ export const search = (q) => { const words = q.toLowerCase().split(/\s+/).filter
 const opens = (t, f) => t.accepts === '*' || t.accepts.split(',').some((a) => (a.endsWith('/*') ? f.type.startsWith(a.slice(0, -1)) : a.startsWith('.') ? f.name.toLowerCase().endsWith(a) : a === f.type));
 
 export function start() {
-  const $ = (s) => document.querySelector(s), list = $('#list'), panel = $('#panel'), home = $('#home'), find = $('#find'), file = $('#file'), said = $('#said');
-  const cats = [...new Set(TOOLS.map((t) => t.cat))], star = (t) => STARS.includes(t.id), sorted = (a) => [...a].sort((x, y) => star(y) - star(x)); let held = null, handed = null, hits = TOOLS;
-  const link = (t, tell) => h('li', {}, h('a', { href: `#${t.id}`, className: star(t) ? 'is-star' : '' }, h('b', {}, t.name), tell ? h('span', {}, t.what) : ''));
-  const group = (c, all, tell) => h('section', {}, h('h2', {}, c), h('ul', {}, sorted(all.filter((t) => t.cat === c)).map((t) => link(t, tell || star(t)))));
-  // One list does it all: everything, what you typed, or what opens your file.
+  const $ = (s) => document.querySelector(s), list = $('#list'), panel = $('#panel'), home = $('#home'), file = $('#file'), drop = $('#start');
+  const cats = [...new Set(TOOLS.map((t) => t.cat))], sorted = (a) => [...a].sort((x, y) => STARS.includes(y.id) - STARS.includes(x.id)), pic = (t) => `pics/${t.id}.webp`; let held = null, handed = null;
+  const tile = (id) => { const t = TOOLS.find((x) => x.id === id); return h('a', { href: `#${id}` }, h('span', {}, h('img', { src: pic(t), alt: '', width: 800, height: 600, decoding: 'async' })), h('strong', {}, t.name), h('p', {}, t.what)); };
+  const group = (c, all) => h('section', { id: `cat-${c}` }, h('h2', {}, c === 'PDF' ? 'PDFs' : c), h('div', { className: 'set' }, sorted(all.filter((t) => t.cat === c)).map((t) => h('a', { href: `#${t.id}` }, badge(c), h('span', {}, h('strong', {}, t.name), h('small', {}, t.what))))));
+  // Everything, or only what opens the file you gave it.
   const draw = () => {
-    const q = find.value.trim(); hits = search(q).filter((t) => !held || opens(t, held[0])); const some = q || held;
-    said.replaceChildren(...(held ? [`${held[0].name}${held.length > 1 ? ` and ${held.length - 1} more` : ''}. What should happen to it? `, button('Put it back', () => { held = null; draw(); find.focus(); })] : [`${TOOLS.length} free tools. Your files never leave your device.`]));
-    list.replaceChildren(...(hits.length ? cats.filter((c) => hits.some((t) => t.cat === c)).map((c) => group(c, hits, some)) : [h('p', {}, held ? 'None of these open that kind of file yet.' : 'Nothing by that name. Try “pdf” or “caption”.')]));
+    const hits = TOOLS.filter((t) => !held || opens(t, held[0]));
+    $('#start b').textContent = held ? `${held[0].name}${held.length > 1 ? ` and ${held.length - 1} more` : ''}` : 'Start with a file'; $('#said').textContent = held ? (hits.length ? 'What should happen to it? Pick a tool below.' : 'None of these open that kind of file yet.') : 'Drop it here and see what you can do with it.';
+    $('#undo').hidden = !held; drop.classList.toggle('is-held', !!held);
+    list.replaceChildren(...(held ? [] : [h('section', {}, h('h2', {}, 'Most useful'), h('div', { className: 'tiles' }, STARS.map(tile)))]), ...cats.filter((c) => hits.some((t) => t.cat === c)).map((c) => group(c, hits)));
   };
-  const take = (fl) => { if (!fl.length) return; held = [...fl]; find.value = ''; draw(); };
+  const take = (fl) => { if (!fl.length) return; held = [...fl]; draw(); drop.scrollIntoView({ block: 'nearest' }); };
   const route = () => {
-    const t = TOOLS.find((x) => x.id === location.hash.slice(1)); home.hidden = !!t; panel.hidden = !t;
+    const id = decodeURIComponent(location.hash.slice(1)), t = TOOLS.find((x) => x.id === id), was = home.hidden; home.hidden = !!t; panel.hidden = !t;
     document.title = t ? `${t.name} | Free tools by Shihaan Hussain` : 'Free tools | Shihaan Hussain';
-    if (!t) { panel.replaceChildren(); return; }
-    handed = held; held = null; find.value = ''; draw();
+    if (!t) { panel.replaceChildren(); const at = id.startsWith('cat-') && document.getElementById(id); if (at) at.scrollIntoView(); else if (was || !id) scrollTo(0, 0); return; }
+    handed = held; held = null; draw();
     const body = h('div', { className: 'work' }), title = h('h1', { tabIndex: -1 }, t.name);
     panel.replaceChildren(h('a', { href: '#', className: 'back' }, 'All tools'), title, h('p', { className: 'lede' }, t.what), body, h('nav', { className: 'more', 'aria-label': `More for ${t.cat}` }, h('h2', {}, `More for ${t.cat === 'PDF' ? 'PDFs' : t.cat.toLowerCase()}`), h('ul', {}, sorted(TOOLS.filter((x) => x.cat === t.cat && x !== t)).map((x) => h('li', {}, h('a', { href: `#${x.id}` }, x.name))))));
     t.build(body, handed); handed = null; scrollTo(0, 0); title.focus({ preventScroll: true });
   };
-  find.addEventListener('input', draw);
-  find.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (find.value.trim() || held) && hits.length) location.hash = sorted(hits)[0].id; });
   file.addEventListener('change', () => { take([...file.files]); file.value = ''; });
+  $('#undo').addEventListener('click', () => { held = null; draw(); file.focus(); });
   addEventListener('hashchange', route);
-  addEventListener('keydown', (e) => { if (e.key === '/' && !home.hidden && document.activeElement !== find) { e.preventDefault(); find.focus(); } });
   addEventListener('dragover', (e) => { e.preventDefault(); if (!home.hidden) home.classList.add('is-over'); });
   addEventListener('dragleave', (e) => { if (!e.relatedTarget) home.classList.remove('is-over'); });
   addEventListener('drop', (e) => { e.preventDefault(); home.classList.remove('is-over'); if (!home.hidden) take(e.dataTransfer.files); });
-  draw(); route();
+  $('#n').textContent = TOOLS.length; draw(); route();
 }
 if (typeof document !== 'undefined' && document.querySelector('#panel')) start();

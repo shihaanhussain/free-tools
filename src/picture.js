@@ -77,7 +77,7 @@ export function editor(el, files, only) {
     draw();
   };
   function stamp(p) {
-    if (!words.text.trim()) return; keep(); const x = img.getContext('2d'), px = words.size / 100 * Math.min(img.width, img.height) * 1.2, lines = words.text.split('\n'); x.font = `700 ${px}px Manrope, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    if (!words.text.trim()) return; keep(); const x = img.getContext('2d'), px = words.size / 100 * Math.min(img.width, img.height) * 1.2, lines = words.text.split('\n'); x.font = `700 ${px}px Inter, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
     lines.forEach((t, i) => { const y = p.y + (i - (lines.length - 1) / 2) * px * 1.25; if (words.back) { const w = x.measureText(t).width; x.fillStyle = 'rgb(0 0 0 / .72)'; x.beginPath(); x.roundRect(p.x - w / 2 - px * 0.4, y - px * 0.64, w + px * 0.8, px * 1.26, px * 0.2); x.fill(); } x.fillStyle = words.colour; x.fillText(t, p.x, y); }); draw();
   }
 
