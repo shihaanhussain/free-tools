@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Free tools</title>
+    <meta name="description" content="Free tools for video, pictures, PDFs and text. They run in your browser, so your files stay on your device." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0f1211" />
+    <link rel="preload" href="/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/base.css" />
+    <link rel="stylesheet" href="/src/tools.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <a class="bar__mark" href="#">Free tools</a>
+      <a class="btn btn--solid bar__cta" href="https://github.com/shihaanhussain/free-tools">Code</a>
+    </header>
+    <div class="wrap shell">
+      <aside><label class="search"><span>Find a tool</span><input id="find" type="search" placeholder="Ctrl K" autocomplete="off" /></label><nav id="side" aria-label="Tools"></nav></aside>
+      <main>
+        <div id="home">
+          <h1><span id="count"></span> free tools, right in your browser.</h1>
+          <p class="lede">For video, pictures, PDFs and text. No sign-up, and your files never leave your device.</p>
+          <div id="any"><label class="drop drop--big"><input type="file" multiple /><strong>Drop anything</strong><span>or choose a file, and I’ll show the tools that open it.</span></label><div id="offer" aria-live="polite"></div></div>
+          <div id="grid"></div>
+        </div>
+        <div id="panel" hidden></div>
+        <noscript><p>These tools need JavaScript, because they run on your device.</p></noscript>
+      </main>
+    </div>
+    <footer class="foot"><p class="foot__name">Free tools</p><p>Free to use, for work too.</p><a href="https://shihaanhussain.com">By Shihaan Hussain</a></footer>
+    <script type="module" src="/src/tools.js"></script>
+  </body>
+</html>
