@@ -49,3 +49,4 @@ h3 { font-weight: 600; font-size: 1.0625rem; line-height: 1.35; letter-spacing: 
 .foot a { padding: 10px 0; } .foot a:hover { color: var(--accent); }
 .foot nav { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } html { scroll-behavior: auto; } }
+.bar__cta { margin-left: auto; }
