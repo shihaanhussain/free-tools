@@ -94,46 +94,59 @@ export function h(tag, props = {}, ...kids) {
   return e;
 }
 let uid = 0;
-const field = (label, input) => { input.id ||= `f${++uid}`; return h('div', { className: 'field' }, h('label', { htmlFor: input.id }, label), input); };
+export const field = (label, input) => { input.id ||= `f${++uid}`; return h('div', { className: 'field' }, h('label', { htmlFor: input.id }, label), input); };
 const area = (value = '', rows = 9, onChange) => h('textarea', { rows, value, spellcheck: false, oninput: onChange });
-const select = (opts, onchange, value) => { const s = h('select', { onchange }, opts.map((o) => { const [v, t] = Array.isArray(o) ? o : [o, o]; return h('option', { value: v }, t); })); if (value) s.value = value; return s; };
-const range = (min, max, value, oninput, step = 1) => h('input', { type: 'range', min, max, step, value, oninput });
-const button = (text, onclick, solid) => h('button', { type: 'button', className: solid ? 'btn btn--solid' : 'btn', onclick }, text);
-const row = (...k) => h('div', { className: 'row' }, ...k);
-const out = () => h('div', { className: 'out', 'aria-live': 'polite' });
-const save = (blob, name) => { const a = h('a', { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
-const saveText = (t, name) => save(new Blob([t], { type: 'text/plain' }), name);
+export const select = (opts, onchange, value) => { const s = h('select', { onchange }, opts.map((o) => { const [v, t] = Array.isArray(o) ? o : [o, o]; return h('option', { value: v }, t); })); if (value) s.value = value; return s; };
+export const range = (min, max, value, oninput, step = 1) => h('input', { type: 'range', min, max, step, value, oninput });
+export const button = (text, onclick, solid) => h('button', { type: 'button', className: solid ? 'btn btn--solid' : 'btn', onclick }, text);
+export const row = (...k) => h('div', { className: 'row' }, ...k);
+export const out = () => h('div', { className: 'out', 'aria-live': 'polite' });
+export const save = (blob, name) => { const a = h('a', { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+export const saveText = (t, name) => save(new Blob([t], { type: 'text/plain' }), name);
 const copy = (get) => button('Copy', async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(get()); b.textContent = 'Copied'; } catch { b.textContent = 'Copy failed'; } setTimeout(() => { b.textContent = 'Copy'; }, 1400); });
-const base = (f) => f.name.replace(/\.[^.]+$/, '');
-const facts = (o) => h('dl', { className: 'facts' }, Object.entries(o).map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, String(v)))));
-const problem = (el, e) => el.replaceChildren(h('p', { className: 'bad' }, e.message || String(e)));
+export const base = (f) => f.name.replace(/\.[^.]+$/, '');
+export const facts = (o) => h('dl', { className: 'facts' }, Object.entries(o).map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, String(v)))));
+export const problem = (el, e) => el.replaceChildren(h('p', { className: 'bad' }, e.message || String(e)));
 
 // A drop zone. `files` lets the page hand over something dropped on the front page.
-function pick(el, { accept, many, text }, use, files) {
+export function pick(el, { accept, many, text }, use, files) {
   const note = h('p', { className: 'bad' });
   const go = async (list) => {
     const ok = [...list].filter((f) => accept.split(',').some((a) => (a.endsWith('/*') ? f.type.startsWith(a.slice(0, -1)) : a.startsWith('.') ? f.name.toLowerCase().endsWith(a) : f.type === a)));
     note.textContent = '';
     if (!ok.length) { if (list.length) note.textContent = 'That kind of file does not work here.'; return; }
-    try { await use(many ? ok : ok[0]); } catch (e) { note.textContent = e.message || 'That file could not be opened.'; }
+    try { await use(many ? ok : ok[0]); zone.classList.add('is-done'); zone.querySelector('strong').textContent = many && ok.length > 1 ? `${ok.length} files` : ok[0].name; zone.querySelector('span').textContent = 'Choose another'; } catch (e) { note.textContent = e.message || 'That file could not be opened.'; }
   };
   const input = h('input', { type: 'file', accept, multiple: !!many, onchange: () => { go(input.files); input.value = ''; } });
   const zone = h('label', { className: 'drop', ondragover: (e) => { e.preventDefault(); zone.classList.add('is-over'); }, ondragleave: () => zone.classList.remove('is-over'), ondrop: (e) => { e.preventDefault(); e.stopPropagation(); zone.classList.remove('is-over'); go(e.dataTransfer.files); } }, input, h('strong', {}, text || (many ? 'Choose files' : 'Choose a file')), h('span', {}, 'or drop here. It stays on your device.'));
   el.append(zone, note);
   if (files?.length) go(files);
 }
-const bitmap = async (f) => { try { return await createImageBitmap(f); } catch { throw new Error('Your browser could not open that picture.'); } };
-const canvas = (w, hh) => { const c = h('canvas', { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(hh)) }); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; return [c, x]; };
-const blobOf = (c, type, q) => new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('That picture is too big for your browser.'))), type, q));
-const EXT = { 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/png': 'png' };
-const TYPES = [['image/webp', 'WebP (small)'], ['image/jpeg', 'JPG (opens anywhere)'], ['image/png', 'PNG (no loss)']];
+export const bitmap = async (f) => { try { return await createImageBitmap(f); } catch { throw new Error('Your browser could not open that picture.'); } };
+export const canvas = (w, hh) => { const c = h('canvas', { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(hh)) }); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; return [c, x]; };
+export const blobOf = (c, type, q) => new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('That picture is too big for your browser.'))), type, q));
+export const EXT = { 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/png': 'png' };
+export const TYPES = [['image/webp', 'WebP (small)'], ['image/jpeg', 'JPG (opens anywhere)'], ['image/png', 'PNG (no loss)']];
 const show = (c) => { c.className = 'shot'; return c; };
-const IMG = 'image/*', VID = 'video/*', PDF = 'application/pdf,.pdf';
+export const IMG = 'image/*', VID = 'video/*', PDF = 'application/pdf,.pdf';
+
+export const clean = (t) => cases['file-name-case'](t);
+export const parsePages = (t, max) => pageList(t, max).map((p) => p + 1);
 
 /* ---------- the tools ---------- */
 const T = (cat, id, name, what, accepts, build) => ({ cat, id, name, what, accepts, build });
+// Bigger tools live in their own files, and load only when somebody opens one.
+const FILES = { picture: () => import('./picture.js'), pdf: () => import('./pdf.js'), video: () => import('./video.js') };
+const big = (file, name) => async (el, files) => {
+  const wait = h('p', { className: 'dim' }, 'Opening…'); el.append(wait);
+  try { const m = await FILES[file](); wait.remove(); if (el.isConnected) m[name](el, files); } catch { wait.className = 'bad'; wait.textContent = 'This tool could not load. Check your connection, then open it again.'; }
+};
+export const STARS = ['photo-editor', 'mark-remover', 'pdf-compress', 'video-compress', 'pdf-sign', 'gif-maker', 'screenshot', 'invoice'];
 
 export const TOOLS = [
+  T('Video', 'video-compress', 'Video compressor', 'Make a video smaller, or fit it under a size. Trim it, crop it and mute it too.', VID, big('video', 'shrink')),
+  T('Video', 'gif-maker', 'Video to GIF', 'Turn part of a video into a GIF.', VID, big('video', 'gif')),
+  T('Video', 'get-sound', 'Get the sound', 'Save the sound of a video, or cut a sound file.', 'video/*,audio/*', big('video', 'audio')),
   T('Video', 'script-timer', 'Script timer', 'See how long a script takes to say.', 'text', (el) => {
     const o = out(), run = () => { const n = words(t.value); o.replaceChildren(facts({ Words: n, 'Slow (130 a minute)': clock(n / 130 * 60), 'Normal (155)': clock(n / 155 * 60), 'Fast (180)': clock(n / 180 * 60) })); }, t = area('', 10, run);
     el.append(field('Your script', t), o); run();
@@ -169,6 +182,9 @@ export const TOOLS = [
     el.append(field('One chapter per line', t), o, row(copy(() => t.value))); run();
   }),
 
+  T('Pictures', 'photo-editor', 'Photo editor', 'Light, colour, crop, words, arrows and a remover, with undo.', IMG, big('picture', 'editor')),
+  T('Pictures', 'mark-remover', 'Mark remover', 'Brush out a date stamp, a stray object or your own old watermark.', IMG, big('picture', 'eraser')),
+  T('Pictures', 'screenshot', 'Screenshot frame', 'Put a screenshot on a clean background, ready to share.', IMG, big('picture', 'frame')),
   T('Pictures', 'shrink', 'Shrink and convert', 'Smaller files, in WebP, JPG or PNG. Hidden data such as location is dropped.', IMG, (el, files) => {
     let all = [], job = 0; const o = out(), q = range(30, 100, 80, () => run()), type = select(TYPES, () => run());
     const run = async () => {
@@ -226,6 +242,9 @@ export const TOOLS = [
     el.append(field('Words', t), field('Size', s), field('Strength', a), field('Place', where), row(button('Save', async () => { if (c) save(await blobOf(c, 'image/png'), `${base(f)}-marked.png`); }, true)), o);
   }),
 
+  T('PDF', 'pdf-compress', 'PDF compressor', 'Smaller files. The words stay sharp, and you can still select them.', PDF, big('pdf', 'compress')),
+  T('PDF', 'pdf-sign', 'Sign and fill a PDF', 'Add your signature, words, dates, ticks and pictures.', PDF, big('pdf', 'sign')),
+  T('PDF', 'pdf-to-pictures', 'PDF to pictures or text', 'Save pages as pictures, or copy out the words.', PDF, big('pdf', 'pictures')),
   T('PDF', 'pdf-merge', 'Join PDFs', 'Put several PDFs into one, in the order you choose.', PDF, (el, files) => {
     let all = []; const o = out(), msg = out();
     const draw = () => o.replaceChildren(...all.map((f, i) => h('div', { className: 'line' }, h('span', {}, f.name), h('span', {}, size(f.size)), button('Up', () => { if (i) { [all[i - 1], all[i]] = [all[i], all[i - 1]]; draw(); } }), button('Remove', () => { all.splice(i, 1); draw(); }))));
@@ -266,6 +285,7 @@ export const TOOLS = [
     el.append(field('Or paste CSV', t), field('JSON', r), row(button('Save', () => saveText(r.value, 'data.json'), true), copy(() => r.value)));
   }),
 
+  T('Handy', 'invoice', 'Invoice maker', 'Invoices, quotes and receipts as a PDF.', 'text', big('pdf', 'invoice')),
   T('Handy', 'qr', 'QR code', 'Make a QR code from a link or any text.', 'text', (el) => {
     const c = h('canvas', { className: 'shot qr' }), o = out(), t = h('input', { type: 'text', value: 'https://shihaanhussain.com', oninput: () => run() });
     const run = async () => { try { const Q = (await import('qrcode')).default; if (!t.value) return; await Q.toCanvas(c, t.value, { width: 640, margin: 3 }); c.removeAttribute('style'); o.replaceChildren(); } catch { problem(o, 'That is too long for a QR code.'); } };
@@ -300,43 +320,43 @@ export const TOOLS = [
   }),
 ];
 
-async function openPdf(PDFDocument, f) { try { return await PDFDocument.load(await f.arrayBuffer()); } catch (e) { throw new Error(/encrypt/i.test(e.message) ? `${f.name} is locked with a password.` : `${f.name} could not be opened.`); } }
+export async function openPdf(PDFDocument, f) { try { return await PDFDocument.load(await f.arrayBuffer()); } catch (e) { throw new Error(/encrypt/i.test(e.message) ? `${f.name} is locked with a password.` : `${f.name} could not be opened.`); } }
 
 /* ---------- the page ---------- */
+// Everyday words for the same job, so "smaller pdf" finds the compressor.
+const ALIAS = { smaller: 'compress shrink smaller', reduce: 'compress shrink', compress: 'compress shrink smaller', merge: 'join merge', combine: 'join merge', cut: 'trim cut crop', trim: 'trim cut', erase: 'remove brush', delete: 'remove', watermark: 'watermark mark', image: 'picture photo', images: 'picture photo', photo: 'photo picture', jpg: 'picture photo convert', png: 'picture photo convert', convert: 'convert to', mp3: 'sound', audio: 'sound', music: 'sound', subtitles: 'caption', edit: 'editor edit fill', bill: 'invoice', signature: 'sign', screenshots: 'screenshot' };
+export const search = (q) => { const words = q.toLowerCase().split(/\s+/).filter((w) => w && !/^(a|an|my|the|to|make|of|for|from)$/.test(w)); return TOOLS.filter((t) => { const all = `${t.name} ${t.what} ${t.cat}`.toLowerCase(); return words.every((w) => all.includes(w) || (ALIAS[w] || '').split(' ').some((a) => a && all.includes(a))); }); };
+const opens = (t, f) => t.accepts === '*' || t.accepts.split(',').some((a) => (a.endsWith('/*') ? f.type.startsWith(a.slice(0, -1)) : a.startsWith('.') ? f.name.toLowerCase().endsWith(a) : a === f.type));
+
 export function start() {
-  const $ = (s) => document.querySelector(s), grid = $('#grid'), panel = $('#panel'), home = $('#home'), find = $('#find'), side = $('#side');
-  const cats = [...new Set(TOOLS.map((t) => t.cat))]; let handed = null;
-  $('#count').textContent = TOOLS.length;
-  side.append(...cats.map((c) => h('div', {}, h('p', { className: 'mono tag' }, c), TOOLS.filter((t) => t.cat === c).map((t) => h('a', { href: `#${t.id}` }, t.name)))));
-  const card = (t) => h('a', { href: `#${t.id}`, className: 'plate card' }, h('strong', {}, t.name), h('span', {}, t.what));
-  const list = () => {
-    const q = find.value.trim().toLowerCase(), hit = TOOLS.filter((t) => `${t.name} ${t.what} ${t.cat}`.toLowerCase().includes(q));
-    grid.replaceChildren(...(hit.length ? cats.filter((c) => hit.some((t) => t.cat === c)).map((c) => h('section', {}, h('h2', {}, c), h('div', { className: 'cards' }, hit.filter((t) => t.cat === c).map(card)))) : [h('p', {}, 'Nothing by that name. Try “pdf” or “caption”.')]));
+  const $ = (s) => document.querySelector(s), list = $('#list'), panel = $('#panel'), home = $('#home'), find = $('#find'), file = $('#file'), said = $('#said');
+  const cats = [...new Set(TOOLS.map((t) => t.cat))], star = (t) => STARS.includes(t.id), sorted = (a) => [...a].sort((x, y) => star(y) - star(x)); let held = null, handed = null, hits = TOOLS;
+  const link = (t, tell) => h('li', {}, h('a', { href: `#${t.id}`, className: star(t) ? 'is-star' : '' }, h('b', {}, t.name), tell ? h('span', {}, t.what) : ''));
+  const group = (c, all, tell) => h('section', {}, h('h2', {}, c), h('ul', {}, sorted(all.filter((t) => t.cat === c)).map((t) => link(t, tell || star(t)))));
+  // One list does it all: everything, what you typed, or what opens your file.
+  const draw = () => {
+    const q = find.value.trim(); hits = search(q).filter((t) => !held || opens(t, held[0])); const some = q || held;
+    said.replaceChildren(...(held ? [`${held[0].name}${held.length > 1 ? ` and ${held.length - 1} more` : ''}. What should happen to it? `, button('Put it back', () => { held = null; draw(); find.focus(); })] : [`${TOOLS.length} free tools. Your files never leave your device.`]));
+    list.replaceChildren(...(hits.length ? cats.filter((c) => hits.some((t) => t.cat === c)).map((c) => group(c, hits, some)) : [h('p', {}, held ? 'None of these open that kind of file yet.' : 'Nothing by that name. Try “pdf” or “caption”.')]));
   };
+  const take = (fl) => { if (!fl.length) return; held = [...fl]; find.value = ''; draw(); };
   const route = () => {
-    const t = TOOLS.find((x) => x.id === location.hash.slice(1));
-    home.hidden = !!t; panel.hidden = !t;
-    side.querySelectorAll('a').forEach((a) => (a.hash === location.hash ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    const t = TOOLS.find((x) => x.id === location.hash.slice(1)); home.hidden = !!t; panel.hidden = !t;
     document.title = t ? `${t.name} | Free tools by Shihaan Hussain` : 'Free tools | Shihaan Hussain';
-    if (!t) return;
-    const body = h('div', { className: 'plate work' }), title = h('h1', { tabIndex: -1 }, t.name);
-    panel.replaceChildren(h('a', { href: '#', className: 'back' }, '← All tools'), title, h('p', { className: 'lede' }, t.what), body);
+    if (!t) { panel.replaceChildren(); return; }
+    handed = held; held = null; find.value = ''; draw();
+    const body = h('div', { className: 'work' }), title = h('h1', { tabIndex: -1 }, t.name);
+    panel.replaceChildren(h('a', { href: '#', className: 'back' }, 'All tools'), title, h('p', { className: 'lede' }, t.what), body, h('nav', { className: 'more', 'aria-label': `More for ${t.cat}` }, h('h2', {}, `More for ${t.cat === 'PDF' ? 'PDFs' : t.cat.toLowerCase()}`), h('ul', {}, sorted(TOOLS.filter((x) => x.cat === t.cat && x !== t)).map((x) => h('li', {}, h('a', { href: `#${x.id}` }, x.name))))));
     t.build(body, handed); handed = null; scrollTo(0, 0); title.focus({ preventScroll: true });
   };
-  find.addEventListener('input', () => { if (panel.hidden === false) location.hash = ''; list(); });
+  find.addEventListener('input', draw);
+  find.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (find.value.trim() || held) && hits.length) location.hash = sorted(hits)[0].id; });
+  file.addEventListener('change', () => { take([...file.files]); file.value = ''; });
   addEventListener('hashchange', route);
-  addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); find.focus(); } });
-
-  // Drop anything: offer the tools that can open it.
-  const any = $('#any'), offer = $('#offer');
-  const suggest = (fl) => {
-    const fs = [...fl]; if (!fs.length) return; const f = fs[0], n = f.name.toLowerCase();
-    const fit = TOOLS.filter((t) => t.accepts === '*' || t.accepts.split(',').some((a) => (a.endsWith('/*') ? f.type.startsWith(a.slice(0, -1)) : a.startsWith('.') ? n.endsWith(a) : a === f.type)));
-    offer.replaceChildren(h('p', {}, `${f.name}${fs.length > 1 ? ` and ${fs.length - 1} more` : ''}. What next?`), row(fit.map((t) => button(t.name, () => { handed = fs; location.hash = t.id; }))));
-  };
-  any.querySelector('input').addEventListener('change', (e) => suggest(e.target.files));
-  addEventListener('dragover', (e) => e.preventDefault());
-  addEventListener('drop', (e) => { e.preventDefault(); if (!home.hidden) suggest(e.dataTransfer.files); });
-  list(); route();
+  addEventListener('keydown', (e) => { if (e.key === '/' && !home.hidden && document.activeElement !== find) { e.preventDefault(); find.focus(); } });
+  addEventListener('dragover', (e) => { e.preventDefault(); if (!home.hidden) home.classList.add('is-over'); });
+  addEventListener('dragleave', (e) => { if (!e.relatedTarget) home.classList.remove('is-over'); });
+  addEventListener('drop', (e) => { e.preventDefault(); home.classList.remove('is-over'); if (!home.hidden) take(e.dataTransfer.files); });
+  draw(); route();
 }
 if (typeof document !== 'undefined' && document.querySelector('#panel')) start();

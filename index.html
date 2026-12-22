@@ -16,19 +16,16 @@
       <a class="bar__mark" href="#">Free tools</a>
       <a class="btn btn--solid bar__cta" href="https://github.com/shihaanhussain/free-tools">Code</a>
     </header>
-    <div class="wrap shell">
-      <aside><label class="search"><span>Find a tool</span><input id="find" type="search" placeholder="Ctrl K" autocomplete="off" /></label><nav id="side" aria-label="Tools"></nav></aside>
-      <main>
-        <div id="home">
-          <h1><span id="count"></span> free tools, right in your browser.</h1>
-          <p class="lede">For video, pictures, PDFs and text. No sign-up, and your files never leave your device.</p>
-          <div id="any"><label class="drop drop--big"><input type="file" multiple /><strong>Drop anything</strong><span>or choose a file, and I’ll show the tools that open it.</span></label><div id="offer" aria-live="polite"></div></div>
-          <div id="grid"></div>
-        </div>
-        <div id="panel" hidden></div>
-        <noscript><p>These tools need JavaScript, because they run on your device.</p></noscript>
-      </main>
-    </div>
+    <main class="wrap shell">
+      <div id="home">
+        <h1>What do you need to do?</h1>
+        <div class="want"><input id="find" type="search" placeholder="Make a PDF smaller, crop a picture…" aria-label="What do you need to do?" autocomplete="off" /><label class="btn">Choose a file<input id="file" type="file" multiple aria-label="Choose a file, and see what opens it" /></label></div>
+        <p id="said" aria-live="polite"></p>
+        <div id="list"></div>
+      </div>
+      <div id="panel" hidden></div>
+      <noscript><p>These tools need JavaScript, because they run on your device.</p></noscript>
+    </main>
     <footer class="foot"><p class="foot__name">Free tools</p><p>Free to use, for work too.</p><a href="https://shihaanhussain.com">By Shihaan Hussain</a></footer>
     <script type="module" src="/src/tools.js"></script>
   </body>

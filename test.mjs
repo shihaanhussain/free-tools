@@ -22,3 +22,17 @@ assert.equal(t.cases['Sentence case']('HELLO THERE. i am here'), 'Hello there. I
 assert.equal(t.cases['file-name-case']('Café Noir, v2!'), 'cafe-noir-v2');
 assert.equal(new Set(t.TOOLS.map((x) => x.id)).size, t.TOOLS.length);
 console.log('ok', t.TOOLS.length, 'tools');
+
+// the bigger tools: colour, gap filling, zips
+const { adjust, NONE } = await import('./src/adjust.js'), { fill } = await import('./src/fill.js'), { zip } = await import('./src/zip.js');
+const px = new Uint8ClampedArray([10, 100, 200, 255, 0, 0, 0, 255, 255, 255, 255, 255, 90, 90, 90, 255]);
+assert.ok(adjust(new Uint8ClampedArray(px), 2, 2, NONE).every((v, i) => Math.abs(v - px[i]) <= 1), 'zero changes nothing');
+const W = 96, wall = new Uint8ClampedArray(W * W * 4), gap = new Uint8Array(W * W);
+for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const p = y * W + x, v = (x >> 3) % 2 ? 200 : 60, bad = x > 36 && x < 60 && y > 36 && y < 60; gap[p] = bad; wall.set(bad ? [255, 0, 0, 255] : [v, v, v, 255], p * 4); }
+const mended = fill(wall, gap, W, W); let off = 0, many = 0;
+for (let y = 37; y < 60; y++) for (let x = 37; x < 60; x++) { off += Math.abs(mended[(y * W + x) * 4 + 1] - ((x >> 3) % 2 ? 200 : 60)); many++; }
+assert.ok(off / many < 20, `stripes carry on through the gap (off by ${(off / many).toFixed(1)})`);
+assert.equal(mended[0], wall[0]);
+const z = new Uint8Array(await zip([{ name: 'a.txt', data: Uint8Array.of(1) }, { name: 'a.txt', data: Uint8Array.of(2) }]).arrayBuffer());
+assert.ok(new TextDecoder('latin1').decode(z).includes('a-2.txt'), 'same names stay apart');
+console.log('ok bigger tools');
